@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  app:
+    container_name: userauth-app
+    build:
+      context: .
+      target: dev
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres321
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=userauth
+      - LOGGING_LEVEL=debug
+      - REDIS_HOST=redis_server
+      - REDIS_PORT=6379
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ./app.yml:/app/app.yml
+      - .:/app
+    networks:
+      - userauth_network
+
+  db:
+    container_name: userauth-db
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres321
+      POSTGRES_DB: userauth
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d userauth"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - userauth_network
+
+  redis:
+    container_name: redis_server
+    image: redis:7.0-alpine
+    ports:
+      - "6379:6379"
+    restart: always
+    networks:
+      - userauth_network
+
+networks:
+  userauth_network:
+    driver: bridge
+
+volumes:
+  postgres-data:

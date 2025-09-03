@@ -1,0 +1,18 @@
+port: 8080
+
+database:
+   user: "postgres"
+   password: "postgres321"
+   host: "db"  # Docker service name
+   port: "5432"  #port for the PostgreSQL service
+   dbname: "userauth"
+
+redis:
+  host: "redis_server"  # Docker service name
+  port: "6379"   
+
+# JWT Configuration
+jwt:
+  secret: "supersecrxetthalassa5000111exexex"
+  expiration: 24h
+
